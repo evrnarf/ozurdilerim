@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İrem, benimle barışır mısın?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+
+    h1 {
+      color: white;
+      font-size: 2em;
+      margin: 20px;
+      padding: 0 10px;
+      z-index: 2;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    #yesBtn {
+      background-color: #ff6b81;
+      color: white;
+    }
+
+    #noBtn {
+      background-color: #fff;
+      color: #ff6b81;
+      position: absolute;
+    }
+
+    #message {
+      display: none;
+      font-size: 1.5em;
+      color: white;
+      margin-top: 30px;
+      z-index: 2;
+      padding: 20px;
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: red;
+      transform: rotate(45deg);
+      animation: floatUp 6s linear infinite;
+      opacity: 0.7;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: red;
+      border-radius: 50%;
+    }
+
+    .heart::before {
+      top: -10px;
+      left: 0;
+    }
+
+    .heart::after {
+      top: 0;
+      left: -10px;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(45deg);
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(45deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.5em;
+      }
+
+      button {
+        font-size: 16px;
+        padding: 12px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 id="question">İrem, benimle barışır mısın?</h1>
+  <div class="buttons">
+    <button id="yesBtn">Evet 💖</button>
+    <button id="noBtn">Hayır 😢</button>
+  </div>
+  <div id="message">Aşkım bebeğim, senden çok özür dilerim. İstemeden seni üzdüm. Lütfen affet beni ❤</div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const question = document.getElementById("question");
+    const message = document.getElementById("message");
+    const buttons = document.querySelector(".buttons");
+
+    const questions = [
+      "Hayır mı?",
+      "Emin misin?",
+      "Son kararın mı?",
+      "Hayır’a basamazsın :)"
+    ];
+
+    let noHoverCount = 0;
+
+    function moveNoButton() {
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+
+      if (noHoverCount < questions.length) {
+        question.textContent = questions[noHoverCount];
+        noHoverCount++;
+      }
+    }
+
+    // Masaüstü için
+    noBtn.addEventListener("mouseover", moveNoButton);
+
+    // Mobil için
+    noBtn.addEventListener("touchstart", function (e) {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      question.style.display = "none";
+      buttons.style.display = "none";
+      message.style.display = "block";
+    });
+
+    // Kalp üretici
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.backgroundColor = `hsl(${Math.random() * 30 + 330}, 100%, 70%)`;
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 6000);
+    }
+
+    setInterval(createHeart, 300);
+  </script>
+</body>
+</html>
