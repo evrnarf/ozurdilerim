@@ -1,377 +1,128 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>İrem'i Ne Kadar Seviyorum?</title>
 <style>
-  :root{
-    --bg:#1b0f2a;
-    --accent:#ff6b9a;
-    --muted:rgba(255,255,255,0.85);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    background: linear-gradient(135deg,#1b0f2a 0%, #2b1a3a 100%);
-    color:var(--muted);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:24px;
-    overflow:hidden;
-  }
-
-  /* main card */
-  .card{
-    width:100%;
-    max-width:920px;
-    min-height:380px;
-    border-radius:20px;
-    padding:28px;
-    position:relative;
-    overflow:hidden;
-    box-shadow: 0 10px 30px rgba(11,6,20,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
-    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.06));
-    backdrop-filter: blur(6px);
-    display:flex;
+  body,html {
+    margin:0; padding:0; height:100%; width:100%;
+    overflow:hidden; font-family:sans-serif;
+    background:#000; color:#fff;
+    display:flex; justify-content:center; align-items:center;
     flex-direction:column;
-    align-items:center;
-    justify-content:center;
+  }
+  .scene {
+    position:absolute; inset:0;
+    background-size:cover;
+    background-position:center;
+    opacity:0;
+    transition: opacity 1.5s ease;
+  }
+  .scene.active { opacity:1; }
+
+  .overlay {
+    position:absolute; bottom:10%; left:50%;
+    transform:translateX(-50%);
     text-align:center;
+    background:rgba(0,0,0,0.4);
+    padding:12px 24px; border-radius:12px;
+  }
+  .overlay h1 {
+    font-size:2em; margin:0 0 6px;
   }
 
-  h1{
-    font-size:clamp(20px,4vw,34px);
-    margin-bottom:10px;
-    letter-spacing:0.4px;
-  }
-  p.lead{
-    color:rgba(255,255,255,0.8);
-    margin-bottom:18px;
-    font-size:clamp(14px,2.4vw,18px);
+  button {
+    position:relative;
+    z-index:10;
+    padding:10px 20px;
+    background:#ff4b7a; border:0; border-radius:20px;
+    color:#fff; font-size:1em; cursor:pointer;
+    margin-top:20px;
   }
 
-  /* The big animated label in center */
-  .stage {
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    height:170px;
-    pointer-events:none;
-  }
-  .label {
-    font-weight:700;
-    font-size:clamp(28px,6.4vw,64px);
-    transform-origin:center;
-    transition: transform 900ms cubic-bezier(.2,.9,.3,1), opacity 600ms;
-    opacity:1;
-    display:flex;
-    align-items:center;
-    gap:12px;
-  }
-  .label .emoji { font-size:0.9em; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
-
-  /* small caption under label */
-  .caption {
-    margin-top:8px;
-    font-size:clamp(12px,1.8vw,14px);
-    color:rgba(255,255,255,0.72);
-  }
-
-  /* button */
-  .controls{
-    margin-top:18px;
-    display:flex;
-    gap:12px;
-    align-items:center;
-  }
-  .btn {
-    background: linear-gradient(90deg,var(--accent), #ff8fb2);
-    border:0;
-    padding:12px 18px;
-    color:white;
-    font-weight:700;
-    border-radius:999px;
-    box-shadow: 0 6px 18px rgba(255,107,154,0.18);
-    cursor:pointer;
-    font-size:15px;
-  }
-  .btn:active{transform:translateY(1px)}
-  .btn[disabled]{opacity:0.6;cursor:default}
-
-  /* small reset link */
-  .reset {
-    background:transparent;
-    border:0;
-    color:rgba(255,255,255,0.9);
-    text-decoration:underline;
-    cursor:pointer;
-    font-size:13px;
-  }
-
-  /* background classes for steps */
-  .bg-esk { background: linear-gradient(135deg,#2b1a3a,#4b2a6a); }
-  .bg-tr { background: linear-gradient(135deg,#2f2a4a,#8a1f2b); }
-  .bg-dunya { background: linear-gradient(135deg,#0b3a4a,#0f7a9a); }
-  .bg-gunes { background: linear-gradient(135deg,#1a1a3a,#ffb648); }
-  .bg-galaksi { background: linear-gradient(135deg,#08121f,#3b0b63); }
-  .bg-evren { background: linear-gradient(135deg,#000000,#2b2b5a); }
-
-  /* hearts container */
   .hearts {
-    pointer-events:none;
-    position:absolute;
-    inset:0;
+    position:absolute; inset:0; pointer-events:none;
     overflow:hidden;
   }
   .heart {
-    position:absolute;
-    width:22px;height:22px;
-    transform:translate(-50%,-50%) scale(0.9);
-    opacity:0;
-    animation: floatUp 3000ms forwards cubic-bezier(.16,.85,.3,1);
-    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.35));
+    position:absolute; width:24px; height:24px;
+    animation: float 4s linear forwards;
   }
-  .heart svg{width:100%;height:100%}
-
-  @keyframes floatUp {
-    0%{transform:translate(-50%,20%) scale(0.6); opacity:0}
-    10%{opacity:1}
-    60%{transform:translate(-50%,-50%) scale(1)}
-    100%{transform:translate(-50%,-180%) scale(0.9); opacity:0}
+  @keyframes float {
+    0% { transform:translateY(0) scale(1); opacity:1; }
+    100% { transform:translateY(-120vh) scale(0.6); opacity:0; }
   }
-
-  /* subtle pulse when label appears */
-  .label.animate {
-    animation: pop 900ms cubic-bezier(.2,.9,.3,1);
-  }
-  @keyframes pop {
-    0%{transform: scale(0.6); opacity:0}
-    60%{transform: scale(1.06); opacity:1}
-    100%{transform: scale(1); opacity:1}
-  }
-
-  /* responsive tweaks */
-  @media (max-width:560px){
-    .card{padding:18px;border-radius:16px}
-    .stage{height:140px}
-  }
-
-  /* little sparkle particles */
-  .spark {
-    position:absolute;
-    width:6px;height:6px;border-radius:50%;
-    opacity:0; transform:translate(-50%,-50%) scale(0.6);
-    animation: sparkAnim 1200ms forwards ease-out;
-    pointer-events:none;
-  }
-  @keyframes sparkAnim{
-    0%{opacity:1; transform:translate(-50%,0) scale(1)}
-    100%{opacity:0; transform:translate(-50%,-60%) scale(0.2)}
-  }
-
 </style>
 </head>
 <body>
-  <div class="card" id="card">
-    <h1>İrem'i ne kadar seviyorum bakalım?</h1>
-    <p class="lead">Butona basınca sevgi yolculuğu başlasın: önce Eskişehir, sonra Türkiye, Dünya, Güneş sistemi, Galaksi, Evren... ❤️</p>
+  <!-- Arkaplan sahneleri -->
+  <div class="scene active" id="scene0" style="background-image:url('https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=crop&w=1600&q=80')"></div>
+  <div class="scene" id="scene1" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Turkey.svg/1200px-Flag_of_Turkey.svg.png')"></div>
+  <div class="scene" id="scene2" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg')"></div>
+  <div class="scene" id="scene3" style="background-image:url('https://solarsystem.nasa.gov/system/resources/detail_files/2585_pia03153.jpg')"></div>
+  <div class="scene" id="scene4" style="background-image:url('https://cdn.pixabay.com/photo/2013/07/18/20/25/milky-way-164556_1280.jpg')"></div>
+  <div class="scene" id="scene5" style="background-image:url('https://cdn.pixabay.com/photo/2014/09/26/09/33/galaxy-462163_1280.jpg')"></div>
 
-    <div class="stage" aria-live="polite">
-      <div class="label" id="label">
-        <span class="emoji">💌</span>
-        <span class="text">Hazır mısın?</span>
-      </div>
-    </div>
-    <div class="caption" id="caption">Seni düşündüğüm her yerde, her şeyde...</div>
-
-    <div class="controls" role="group" aria-label="Kontroller">
-      <button id="startBtn" class="btn" aria-pressed="false">Tamam</button>
-      <button id="resetBtn" class="reset" style="display:none">Baştan</button>
-    </div>
-
-    <div class="hearts" id="hearts"></div>
+  <div class="overlay">
+    <h1 id="title">İrem'i ne kadar seviyorum bakalım?</h1>
+    <p id="caption">Hazır mısın?</p>
   </div>
 
+  <button id="startBtn">Tamam</button>
+  <div class="hearts" id="hearts"></div>
+
 <script>
-  const sequence = [
-    { name: "Eskişehir", emoji: "🏙️", cls:"bg-esk", caption: "Sevgin şehirde, sokaklarında..." },
-    { name: "Türkiye", emoji: "🇹🇷", cls:"bg-tr", caption: "Sevgi memlekette yankılanıyor..." },
-    { name: "Dünya", emoji: "🌍", cls:"bg-dunya", caption: "Sevgi tüm dünyayı ısıtıyor..." },
-    { name: "Güneş Sistemi", emoji: "☀️", cls:"bg-gunes", caption: "Sevgi güneşe kadar ışıldıyor..." },
-    { name: "Galaksi", emoji: "🌌", cls:"bg-galaksi", caption: "Sevgi galakside bir parıltı..." },
-    { name: "Evren", emoji: "✨", cls:"bg-evren", caption: "Sevgi sonsuz, evrensel..." }
+  const steps = [
+    {title:"Eskişehir", caption:"Sevgin bu şehirde 💕"},
+    {title:"Türkiye", caption:"Sevgin memleketi sarıyor 🇹🇷"},
+    {title:"Dünya", caption:"Sevgin dünyayı sarıyor 🌍"},
+    {title:"Güneş Sistemi", caption:"Sevgin güneşe kadar uzanıyor ☀️"},
+    {title:"Galaksi", caption:"Sevgin galaksilere yayılıyor 🌌"},
+    {title:"Evren", caption:"Sonsuza dek seviyorum, İrem ❤️"}
   ];
 
-  const startBtn = document.getElementById('startBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const labelEl = document.getElementById('label');
-  const captionEl = document.getElementById('caption');
-  const heartsContainer = document.getElementById('hearts');
-  const card = document.getElementById('card');
+  let current = 0;
+  const scenes = document.querySelectorAll('.scene');
+  const title = document.getElementById('title');
+  const caption = document.getElementById('caption');
+  const btn = document.getElementById('startBtn');
+  const hearts = document.getElementById('hearts');
 
-  let running = false;
-  let timers = [];
-
-  function spawnHeart() {
-    const h = document.createElement('div');
-    h.className = 'heart';
-    // random position along bottom half
-    const left = Math.random()*100;
-    const size = 14 + Math.random()*28; // px
-    h.style.left = left + '%';
-    h.style.bottom = (-10 + Math.random()*10) + '%';
-    h.style.width = size + 'px';
-    h.style.height = size + 'px';
-    // heart svg fill color random pink/red
-    const colors = ['#ff5f8a','#ff6b9a','#ff7fb6','#ff4b7a','#ff9ac8'];
-    const fill = colors[Math.floor(Math.random()*colors.length)];
-    h.innerHTML = `<svg viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg"><path d="M23.6 0c-2.8 0-4.8 1.7-5.6 3.2C16.2 1.7 14.2 0 11.4 0 5.9 0 1.8 4.6 1.8 10.1c0 6.8 10 11.7 14.7 18 4.7-6.3 14.7-11.2 14.7-18C30.2 4.6 26.1 0 23.6 0z" fill="${fill}"/></svg>`;
-    heartsContainer.appendChild(h);
-    // remove after animation
-    setTimeout(()=> h.remove(), 3500);
+  function showStep(i){
+    scenes.forEach((s,idx)=>s.classList.toggle('active', idx===i));
+    title.textContent = steps[i].title;
+    caption.textContent = steps[i].caption;
+    spawnHearts(15);
   }
 
-  function spawnSparks(xPercent, yPercent, color) {
-    for(let i=0;i<6;i++){
-      const s = document.createElement('div');
-      s.className='spark';
-      s.style.left = xPercent + '%';
-      s.style.top = yPercent + '%';
-      s.style.background = color || '#fff3';
-      s.style.width = (4 + Math.random()*6) + 'px';
-      s.style.height = s.style.width;
-      s.style.animationDelay = (i*60)+'ms';
-      document.body.appendChild(s);
-      setTimeout(()=> s.remove(), 1400 + i*60);
+  function spawnHearts(n){
+    for(let i=0;i<n;i++){
+      setTimeout(()=>{
+        const h=document.createElement('div');
+        h.className='heart';
+        h.style.left=Math.random()*100+'%';
+        h.style.bottom='0';
+        h.innerHTML='<svg viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg"><path d="M23.6 0c-2.8 0-4.8 1.7-5.6 3.2C16.2 1.7 14.2 0 11.4 0 5.9 0 1.8 4.6 1.8 10.1c0 6.8 10 11.7 14.7 18 4.7-6.3 14.7-11.2 14.7-18C30.2 4.6 26.1 0 23.6 0z" fill="#ff6b9a"/></svg>';
+        hearts.appendChild(h);
+        setTimeout(()=>h.remove(),4000);
+      }, i*150);
     }
   }
 
-  function setLabel(text, emoji){
-    labelEl.classList.remove('animate');
-    // fade out then change
-    labelEl.style.opacity = 0;
-    setTimeout(()=>{
-      labelEl.querySelector('.emoji').textContent = emoji;
-      labelEl.querySelector('.text').textContent = text;
-      labelEl.classList.add('animate');
-      labelEl.style.opacity = 1;
-    }, 220);
-  }
-
-  function applyBgClass(cls) {
-    // remove previous bg-* classes
-    card.className = 'card';
-    if (cls) card.classList.add(cls);
-  }
-
-  function playSequence() {
-    if (running) return;
-    running = true;
-    startBtn.disabled = true;
-    startBtn.setAttribute('aria-pressed','true');
-
-    // quick burst of hearts at start
-    for(let i=0;i<12;i++){
-      setTimeout(spawnHeart, i*120);
-    }
-
-    sequence.forEach((s, idx) => {
-      const t = idx * 2200; // each step every 2.2s
-      // schedule label change
-      timers.push(setTimeout(()=>{
-        setLabel(s.name, s.emoji);
-        captionEl.textContent = s.caption;
-        applyBgClass(s.cls);
-        // spawn hearts more intensely for later steps
-        const heartsCount = 5 + Math.floor(Math.random()*6);
-        for(let h=0; h<heartsCount; h++){
-          setTimeout(spawnHeart, h*160);
-        }
-        // spark near center
-        spawnSparks(50 + (Math.random()*20-10), 48 + (Math.random()*8-4), '#fff2');
-      }, t));
-    });
-
-    // final reveal after last step
-    const total = sequence.length * 2200;
-    timers.push(setTimeout(()=>{
-      // final romantic message
-      setLabel("Sonsuz Seviyorum, İrem", "❤️");
-      captionEl.textContent = "Sana her geçen an daha çok...";
-      applyBgClass('bg-evren');
-      // big heart shower
-      for(let i=0;i<30;i++){
-        setTimeout(spawnHeart, i*80);
+  btn.addEventListener('click',()=>{
+    current=0;
+    showStep(current);
+    btn.style.display='none';
+    let interval=setInterval(()=>{
+      current++;
+      if(current<steps.length){
+        showStep(current);
+      }else{
+        clearInterval(interval);
       }
-      // show reset
-      resetBtn.style.display = 'inline';
-      startBtn.disabled = false;
-      startBtn.setAttribute('aria-pressed','false');
-      running = false;
-    }, total + 300));
-  }
-
-  startBtn.addEventListener('click', ()=> {
-    if (running) return;
-    playSequence();
+    },3000);
   });
-
-  resetBtn.addEventListener('click', ()=> {
-    // clear timers
-    timers.forEach(t=>clearTimeout(t));
-    timers = [];
-    // reset UI
-    setLabel("Hazır mısın?", "💌");
-    captionEl.textContent = "Seni düşündüğüm her yerde, her şeyde...";
-    applyBgClass(null);
-    resetBtn.style.display = 'none';
-  });
-
-  // small accessibility: allow Enter/Space on focused button
-  startBtn.addEventListener('keyup', (e)=> {
-    if (e.key === 'Enter' || e.key === ' ') startBtn.click();
-  });
-
-  // touch-friendly heart spawn on tap anywhere in card
-  card.addEventListener('click', (e)=>{
-    // if clicked on button, ignore
-    if (e.target.tagName.toLowerCase() === 'button') return;
-    // spawn a few hearts where clicked
-    const rect = card.getBoundingClientRect();
-    const x = ((e.clientX - rect.left)/rect.width)*100;
-    const y = ((e.clientY - rect.top)/rect.height)*100;
-    for(let i=0;i<8;i++){
-      setTimeout(()=> {
-        const h = document.createElement('div');
-        h.className = 'heart';
-        const size = 12 + Math.random()*30;
-        h.style.left = x + (Math.random()*8 - 4) + '%';
-        h.style.top = y + (Math.random()*6 - 3) + '%';
-        h.style.width = size + 'px';
-        h.style.height = size + 'px';
-        const colors = ['#ff5f8a','#ff6b9a','#ff7fb6','#ff4b7a','#ff9ac8'];
-        const fill = colors[Math.floor(Math.random()*colors.length)];
-        h.innerHTML = `<svg viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg"><path d="M23.6 0c-2.8 0-4.8 1.7-5.6 3.2C16.2 1.7 14.2 0 11.4 0 5.9 0 1.8 4.6 1.8 10.1c0 6.8 10 11.7 14.7 18 4.7-6.3 14.7-11.2 14.7-18C30.2 4.6 26.1 0 23.6 0z" fill="${fill}"/></svg>`;
-        heartsContainer.appendChild(h);
-        setTimeout(()=> h.remove(), 3600);
-      }, i*40);
-    }
-    spawnSparks(x, y, '#ffd1e6');
-  });
-
-  // initialize small slow heart stream
-  setInterval(()=> {
-    if(!running && Math.random() < 0.25) spawnHeart();
-  }, 1400);
-
-  // initial small animation
-  setTimeout(()=> {
-    labelEl.classList.add('animate');
-  }, 200);
 </script>
 </body>
 </html>
